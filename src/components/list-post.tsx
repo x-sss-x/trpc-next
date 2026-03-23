@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { api } from "~/trpc/react";
 
@@ -12,7 +13,9 @@ export function ListPost() {
     <div className="flex flex-col gap-1.5">
       <CreatePost />
       {data?.map((p) => (
-        <Post id={p.id} key={p.id} name={p.name} />
+        <Link href={`/p/${p.id}`} key={p.id}>
+          <Post id={p.id} name={p.name} />
+        </Link>
       ))}
     </div>
   );

@@ -1,3 +1,4 @@
+import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 
@@ -32,6 +33,22 @@ export const postRouter = createTRPCRouter({
 	list: publicProcedure.query(({ ctx }) => {
 		return ctx.db.query.posts.findMany();
 	}),
+
+	getById: publicProcedure
+		.input(z.object({ id: z.number() }))
+		.query(async ({ ctx, input }) => {
+			const post = await ctx.db.query.posts.findFirst({
+				where: eq(posts.id, input.id),
+			});
+
+			if (!post)
+				throw new TRPCError({
+					code: "NOT_FOUND",
+					message: "Post not exists for the given id !",
+				});
+
+			return post;
+		}),
 
 	delete: publicProcedure
 		.input(z.object({ id: z.number() }))
